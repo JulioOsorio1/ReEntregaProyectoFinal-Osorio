@@ -1,7 +1,9 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import ItemDetail from "./ItemDetail";
-import { bovinos } from "../data/bovinos";
+
+import { doc, getDoc } from "firebase/firestore";
+import { db } from "../services/firebase.js";
 
 const ItemDetailContainer = () => {
   const { id } = useParams();
@@ -12,33 +14,27 @@ const ItemDetailContainer = () => {
   useEffect(() => {
     setLoading(true);
 
-    // Simulación de carga
-    setTimeout(() => {
-      const foundItem = bovinos.find((animal) => animal.id === parseInt(id));
+    const docRef = doc(db, "animales", id);
 
-      if (foundItem) {
-        setItem(foundItem);
-        setNotFound(false);
-      } else {
+    getDoc(docRef)
+      .then((snapshot) => {
+        if (snapshot.exists()) {
+          setItem({ id: snapshot.id, ...snapshot.data() });
+          setNotFound(false);
+        } else {
+          setNotFound(true);
+        }
+      })
+      .catch((error) => {
+        console.log("Error obteniendo animal:", error);
         setNotFound(true);
-      }
-
-      setLoading(false);
-    }, 1000);
+      })
+      .finally(() => setLoading(false));
   }, [id]);
 
   if (loading) {
-    return <p className="nosotros-container p">Cargando animal ...</p>;
+    return <p className="nosotros-container p">cargando animal ...</p>;
   }
-
-  if (notFound) {
-    return (
-      <p className="nosotros-container p">
-        Este animal no esta en nuestra lista.
-      </p>
-    );
-  }
-
   return <ItemDetail item={item} />;
 };
 

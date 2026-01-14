@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { useCart } from "../CartContext";
+import { useCart } from "../CartContext.jsx";
 
 const CartWidget = () => {
   const { totalItems } = useCart();

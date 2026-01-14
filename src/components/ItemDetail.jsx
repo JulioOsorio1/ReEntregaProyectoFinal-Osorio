@@ -1,18 +1,23 @@
-import React from "react";
+import React, { useState } from "react";
 import ItemCount from "./ItemCount";
+import { useCart } from "../CartContext.jsx";
 
 const ItemDetail = ({ item }) => {
+  const [cantidad, setCantidad] = useState(1);
+  const { addToCart } = useCart();
+
   if (!item) return <p>Cargando...</p>;
 
-  const handleAddToCart = (cantidad) => {
+  const handleAddToCart = () => {
+    addToCart(item, cantidad);
     console.log(`Agregaste ${cantidad} ${item.nombre}(s) al carrito`);
-    // Aquí puedes conectar con tu carrito global o contexto
   };
 
   return (
     <div className="nosotros-container">
       <h2>{item.nombre}</h2>
       <img src={item.imagen} alt={item.nombre} style={{ width: "300px" }} />
+
       <p>
         <strong>Sexo:</strong> {item.sexo}
       </p>
@@ -23,7 +28,9 @@ const ItemDetail = ({ item }) => {
         <strong>Edad:</strong> {item.edad}
       </p>
 
-      <ItemCount stock={item.stock} initial={1} onAdd={handleAddToCart} />
+      <ItemCount initial={1} onChange={setCantidad} />
+
+      <button onClick={handleAddToCart}>Agregar al carrito</button>
     </div>
   );
 };

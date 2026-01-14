@@ -1,23 +1,21 @@
 import React, { useState } from "react";
 import "../styles/itemcount.css";
 
-const ItemCount = ({ stock, initial = 1, onAdd }) => {
+const ItemCount = ({ initial = 1, max, onChange }) => {
   const [count, setCount] = useState(initial);
 
   const increment = () => {
-    if (count < stock) {
+    if (!max || count < max) {
       setCount(count + 1);
+      onChange?.(count + 1);
     }
   };
 
   const decrement = () => {
     if (count > initial) {
       setCount(count - 1);
+      onChange?.(count - 1);
     }
-  };
-
-  const handleAdd = () => {
-    onAdd(count);
   };
 
   return (
@@ -27,12 +25,6 @@ const ItemCount = ({ stock, initial = 1, onAdd }) => {
         <span>{count}</span>
         <button onClick={increment}>+</button>
       </div>
-
-      <button className="add-cart" onClick={handleAdd} disabled={stock === 0}>
-        Agregar al carrito
-      </button>
-
-      {stock === 0 && <p>Sin stock disponible</p>}
     </div>
   );
 };

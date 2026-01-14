@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import ItemList from "./ItemList";
-import { bovinos } from "../data/bovinos";
+import { collection, getDocs, query, where } from "firebase/firestore";
+import { db } from "../services/firebase.js";
 
 const ItemListContainer = ({ sexo }) => {
   const [animales, setAnimales] = useState([]);
@@ -8,25 +9,35 @@ const ItemListContainer = ({ sexo }) => {
 
   useEffect(() => {
     setLoading(true);
-    setTimeout(() => {
-      const filtrados = sexo
-        ? bovinos.filter((animal) => animal.sexo === sexo)
-        : bovinos;
-      setAnimales(filtrados);
-      setLoading(false);
-    }, 3000);
+
+    const animalesRef = collection(db, "animales");
+
+    const q = sexo
+      ? query(animalesRef, where("sexo", "==", sexo))
+      : animalesRef;
+
+    getDocs(q)
+      .then((snapshot) => {
+        const items = snapshot.docs.map((doc) => ({
+          id: doc.id,
+          ...doc.data(),
+        }));
+
+        setAnimales(items);
+      })
+      .catch((error) => console.log("Error obteniendo animales:", error))
+      .finally(() => setLoading(false));
   }, [sexo]);
 
   if (loading) {
-    return <p className="nosotros-container p">Cargando animales...</p>;
+    return <p className="nosotros-container p">cargando animales...</p>;
   }
+
   return (
-    <>
-      <div className="itemlist-container">
-        <h2 className="footer p">Lista de Bovinos</h2>
-        <ItemList items={animales} />
-      </div>
-    </>
+    <div className="itemlist-container">
+      <h2 className="footer p">Lista de Bovinos</h2>
+      <ItemList items={animales} />
+    </div>
   );
 };
 

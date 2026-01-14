@@ -25,7 +25,7 @@ const ItemList = ({ items }) => {
             </p>
 
             <Link to={`/animales/detalle/${item.id}`} className="btn-detalle">
-              Ver más
+              Ver mas
             </Link>
           </div>
         </div>
